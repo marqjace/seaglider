@@ -303,7 +303,7 @@ bash /home/server/pi/homes/marqjace/grg/seaglider-raw/software/scripts/sync.bash
 It does nothing unless `.completed` is newer than `.last_sync`. To force a run, touch `.completed`:
 
 ```bash
-touch /home/server/pi/homes/marqjace/grg/seaglider-raw/20260918_sg686/real-time/.completed
+touch /home/server/pi/homes/marqjace/grg/seaglider-raw/{mission_dir}/real-time/.completed
 ```
 
 ### Re-upload everything
@@ -311,7 +311,7 @@ touch /home/server/pi/homes/marqjace/grg/seaglider-raw/20260918_sg686/real-time/
 Delete `.last_sync`. The next run uploads every file in `gliderdac_proc/`:
 
 ```bash
-rm /home/server/pi/homes/marqjace/grg/seaglider-raw/20260918_sg686/real-time/gliderdac/.last_sync
+rm /home/server/pi/homes/marqjace/grg/seaglider-raw/{mission_dir}/real-time/gliderdac/.last_sync
 ```
 
 ### Reprocess everything (after changing sg_to_IOOS.py)
@@ -321,9 +321,9 @@ Rebuild all outputs, then let the next sync upload them. They are newer than `.l
 ```bash
 /home/server/hpc/grg/pixi_env/.pixi/envs/default/bin/python \
   /home/server/pi/homes/marqjace/grg/seaglider-raw/software/scripts/sg_to_IOOS.py \
-  -i /home/server/pi/homes/marqjace/grg/seaglider-raw/20260918_sg686/real-time/gliderdac \
+  -i /home/server/pi/homes/marqjace/grg/seaglider-raw/{mission_dir}/real-time/gliderdac \
   --overwrite
-touch /home/server/pi/homes/marqjace/grg/seaglider-raw/20260918_sg686/real-time/.completed
+touch /home/server/pi/homes/marqjace/grg/seaglider-raw/{mission_dir}/real-time/.completed
 ```
 
 ### Pause uploads
@@ -333,7 +333,7 @@ Comment out the cron line with `#` in `crontab -e`, and remove the `#` to resume
 ### Start a new deployment
 
 1. Register the new dataset on the Glider DAC.
-2. In sync.bash, change `FTP_URL` to the new DAC folder (for example `ftp://gliders.ioos.us/sg686-YYYYMMDDTHHMM/`) and change the deployment folder in the `for` line.
+2. In sync.bash, change `FTP_URL` to the new DAC folder (for example `ftp://gliders.ioos.us/glider-YYYYMMDDTHHMM/`) and change the deployment folder in the `for` line.
 3. Change the lock file name in the crontab if you want separate locks for separate deployments.
 4. Run sync.bash by hand once and check `sync.log`.
 
@@ -351,7 +351,6 @@ Comment out the cron line with `#` in `crontab -e`, and remove the `#` to resume
 
 ## Notes and caveats
 
-- **`ppb/L` units:** CF/IOOS compliance checkers validate units with UDUNITS and may flag `ppb/L`. Use `ppb` unless the DAC asks for `ppb/L`.
 - **Existing attributes are replaced:** sg_to_IOOS.py replaces `standard_name` and `units` on variables that already have them. Make sure the source data really is in the units listed.
 - **Native time axis:** outputs keep every native timestamp, not just the temperature ones. Add `ds = ds.sel(time=target_time)` before the interpolation loop if you want files on the temperature grid only.
 - **Re-uploads overwrite:** uploading a file with the same name replaces it on the DAC, so retries and reprocessing are safe.
